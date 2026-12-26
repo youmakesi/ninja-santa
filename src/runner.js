@@ -20,6 +20,7 @@ const Runner = (() => {
   const hintMode = document.getElementById('hint-mode');
   const toastEl = document.getElementById('toast');
   const coinImg = new Image();
+  coinImg.crossOrigin = 'anonymous';
   coinImg.src = 'src/assets/coin-frame.png';
 
   const recResToggle = document.getElementById('rec-res-toggle');
@@ -915,7 +916,7 @@ function buildClimberScenery() {
       const dis = isActive || perkActive() || !afford ? ' disabled' : '';
       const label = isActive ? 'Active ' + Math.ceil(perkT) + 's' : (afford ? 'Buy' : 'Need ' + price);
       const icon = tier === 1 ? '🚀' : (tier === 2 ? (gameMode === 'climber' ? '🪝' : '⛷') : (gameMode === 'climber' ? '🪽' : '🛷'));
-      html += '<div class="shop-row"><span class="shop-icon">' + icon + '</span><span class="shop-info"><strong>' + names[tier] + '</strong><small>' + descs[tier] + ' · 30s protection</small></span><span class="shop-price"><img class="coin-mini" src="src/assets/coin-frame.png" alt="">' + price + '</span><button type="button" class="btn shop-buy" data-tier="' + tier + '"' + dis + '>' + label + '</button></div>';
+      html += '<div class="shop-row"><span class="shop-icon">' + icon + '</span><span class="shop-info"><strong>' + names[tier] + '</strong><small>' + descs[tier] + ' · 30s protection</small></span><span class="shop-price"><img class="coin-mini" crossorigin="anonymous" src="src/assets/coin-frame.png" alt="">' + price + '</span><button type="button" class="btn shop-buy" data-tier="' + tier + '"' + dis + '>' + label + '</button></div>';
     }
     shopBody.innerHTML = html;
     updateCoinsUI();

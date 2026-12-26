@@ -4,7 +4,7 @@
   window.__ninjaSantaDevBridge = true;
 
   var BASE = "https://youmakesi.github.io/ninja-santa/";
-  var VERSION = "20261226b";
+  var VERSION = "20261226c";
   var PAGES_HOST = "youmakesi.github.io";
   var PAGES_PREFIX = "/ninja-santa/";
   var SLUG = "ninja-santa";
@@ -62,7 +62,10 @@
     if (!el.hasAttribute(name)) return;
     var v = (el.getAttribute(name) || "").trim();
     if (!v || /^(https?:|data:|blob:|mailto:|tel:|#)/i.test(v)) return;
-    if (v.indexOf("src/") === 0) el.setAttribute(name, BASE + v);
+    if (v.indexOf("src/") === 0) {
+      el.setAttribute(name, BASE + v);
+      if (name === "src" && (el.tagName === "IMG" || el.tagName === "AUDIO")) el.setAttribute("crossorigin", "anonymous");
+    }
   }
 
   function rebaseTree(node) {

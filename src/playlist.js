@@ -97,6 +97,7 @@ const Playlist = (function () {
     if (!t.url || t.dur) return;
     const a = new Audio();
     a.preload = "metadata";
+    a.crossOrigin = "anonymous";
     a.src = t.url;
     a.addEventListener("loadedmetadata", function () {
       if (isFinite(a.duration) && a.duration > 0) {

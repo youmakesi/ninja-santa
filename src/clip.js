@@ -121,7 +121,11 @@ const Clip = (function () {
         const at = audio.getAudioTracks();
         for (let i = 0; i < at.length; i++) stream.addTrack(at[i]);
       }
-    } catch (e) { recorderError = "canvas capture failed"; return false; }
+    } catch (e) {
+      recorderError = "canvas capture failed" + (e && (e.name || e.message) ? " (" + [e.name, e.message].filter(Boolean).join(": ") + ")" : "");
+      try { console.error("canvas capture failed", e && e.name, e && e.message, e); } catch (logErr) { }
+      return false;
+    }
     if (!stream.getVideoTracks().length) { recorderError = "no video track"; return false; }
     const type = pickTakeMime();
     try {
@@ -259,6 +263,18 @@ const Clip = (function () {
     try { if (!el().paused) el().pause(); } catch (e) { }
     toast("Recording cancelled — nothing was recorded.", 2200);
   }
+  let songWasPlaying = false;
+  function resumeSongAfterRecordFail() {
+    try {
+      const media = el();
+      if (!media || silentTake || !songWasPlaying) return;
+      if (media.paused && !media.ended && Playlist.hasPlayable()) {
+        const pr = media.play();
+        if (pr && pr.catch) pr.catch(function () { });
+      }
+    } catch (e) { }
+  }
+
   function failStart(err) {
     creating = false;
     awaitSeek = false;
@@ -269,6 +285,8 @@ const Clip = (function () {
       stopping = true;
       try { rec.stop(); } catch (e) { }
     }
+    try { console.error("recording start failed", err && err.name, err && err.message, err); } catch (logErr) { }
+    resumeSongAfterRecordFail();
     const nm = (err && err.name) || "";
     toast(nm === "NotAllowedError"
       ? "The song wouldn’t play — tap Play first, then Record again."
@@ -292,7 +310,9 @@ const Clip = (function () {
       try { rec.start(); } catch (e) {   // sinfinite: start() with no timeslice
         creating = false;
         showBadge(false);
-        toast("Could not start recording.", 2400);
+        try { console.error("recorder start failed", e && e.name, e && e.message, e); } catch (logErr) { }
+        toast("Could not start recording" + (e && (e.name || e.message) ? " (" + [e.name, e.message].filter(Boolean).join(": ") + ")" : "") + ".", 2400);
+        resumeSongAfterRecordFail();
         return false;
       }
       t0 = performance.now();
@@ -322,12 +342,14 @@ const Clip = (function () {
     try { el().loop = false; } catch (e) { }
     /* Pause first (sinfinite): a clean seek + play. */
     awaitSeek = true;
+    try { songWasPlaying = !el().paused && !el().ended; } catch (e) { songWasPlaying = false; }
     try { if (!el().paused) el().pause(); } catch (e) { }
     if (!ensureRecorder()) {
       creating = false;
       awaitSeek = false;
       showBadge(false);
       toast("Recording isn’t supported in this browser" + (recorderError ? " — " + recorderError : "") + ".", 3000);
+      resumeSongAfterRecordFail();
       return false;
     }
     /* A take is always a fresh run. */
