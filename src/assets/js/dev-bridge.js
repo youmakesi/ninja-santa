@@ -1,18 +1,41 @@
-/* Ninja Santa dev bridge for the thin Perchance panel.
-   Loads the hosted standalone game from GitHub Pages and mounts it in the
-   Perchance panel. Relative src/assets paths are rebased onto the Pages host.
-   Perchance kv / root.kv stay on the page, so the playlist kv-plugin hooks
-   keep working. If https://youmake.ai/assets/js/perchance-boot.js mounts the
-   YouMake Sites Bridge homepage mirror, those nodes and styles are removed
-   so the game is what the panel shows. */
 (function () {
   "use strict";
   if (window.__ninjaSantaDevBridge) return;
   window.__ninjaSantaDevBridge = true;
 
   var BASE = "https://youmakesi.github.io/ninja-santa/";
-  var VERSION = "20261226a";
+  var VERSION = "20261226b";
+  var PAGES_HOST = "youmakesi.github.io";
+  var PAGES_PREFIX = "/ninja-santa/";
+  var SLUG = "ninja-santa";
+  var PERCHANCE_HOST = /^([a-z0-9-]+\.)?perchance\.org$/;
   var SITE_NODES = ".ym-bridge-banner, .ym-bridge-error, a.skip, header.site-header, main#main, #ym-checker-modal, footer.site-footer";
+
+  function slugFromPath(pathname) {
+    return String(pathname || "").replace(/^\/+/, "").split("/")[0];
+  }
+
+  function checkHost() {
+    var h = location.hostname, p = location.pathname;
+    var ok = false, where = "";
+    if (h === PAGES_HOST) {
+      ok = (p === PAGES_PREFIX.slice(0, -1) || p.indexOf(PAGES_PREFIX) === 0);
+      where = "pages";
+    } else if (h === "localhost" || h === "127.0.0.1") {
+      ok = true;
+      where = "pages";
+    } else if (PERCHANCE_HOST.test(h)) {
+      var slug = slugFromPath(p);
+      if (!slug || slug === "output") {
+        try {
+          if (document.referrer) slug = slugFromPath(new URL(document.referrer).pathname);
+        } catch (e) {}
+      }
+      ok = (slug === SLUG);
+      where = "perchance";
+    }
+    return { ok: ok, where: where };
+  }
 
   function stripSitesBridge() {
     document.querySelectorAll(SITE_NODES).forEach(function (el) { el.remove(); });
@@ -27,6 +50,12 @@
     document.querySelectorAll('script[src*="assets/js/link-checker.js"], script[src*="assets/js/dev-bridge.js"]').forEach(function (s) {
       if ((s.getAttribute("src") || "").indexOf("youmake.ai") !== -1) s.remove();
     });
+  }
+
+  function watchSitesBridge() {
+    stripSitesBridge();
+    var obs = new MutationObserver(stripSitesBridge);
+    obs.observe(document.documentElement, { childList: true, subtree: true });
   }
 
   function rebaseAttr(el, name) {
@@ -85,10 +114,21 @@
     try { console.error("Ninja Santa bridge failed:", msg); } catch (e) {}
   }
 
+  function block() {
+    watchSitesBridge();
+    var msg = document.createElement("p");
+    msg.textContent = "This page is not available here.";
+    msg.style.cssText = "font:13px sans-serif;color:#888;text-align:center;margin:40px 16px";
+    (document.body || document.documentElement).appendChild(msg);
+  }
+
   function boot() {
-    stripSitesBridge();
-    var obs = new MutationObserver(stripSitesBridge);
-    obs.observe(document.documentElement, { childList: true, subtree: true });
+    var gate = checkHost();
+    if (!gate.ok) {
+      block();
+      return;
+    }
+    watchSitesBridge();
     fetch(BASE + "index.html?v=" + VERSION, { cache: "no-store", credentials: "omit" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
       .then(mount)
