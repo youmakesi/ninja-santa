@@ -1,0 +1,13 @@
+kv = {import:kv-plugin}
+
+$meta
+  title = Ninja Santa (Music Video Runner)
+  shortTitle = Ninja Santa
+  icon = https://user.uploads.dev/file/3f6c70913472c0fc9ec47e1db3f19889.jpg
+  image = https://user.uploads.dev/file/0359d38d653558250e65396088f92a03.jpg
+  description = A 16:9 snowy rooftop ninja music-video runner. Auto-run or play, cruise a 15-track playlist (#1-3 the new spatial binaural masters), and record clean canvas clips with the music muxed in.
+  tags = ninja santa, christmas, runner, rooftop, music video, playlist, recorder, lounge
+  header
+    mode = minimal
+
+

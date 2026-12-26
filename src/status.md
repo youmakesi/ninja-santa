@@ -1,0 +1,2 @@
+Verified clean final state: stacked HUD bar, Startup Music Pop-Up, overlay-pause (shop/playlist/picker), spawn spacing, How-To, Home pill, float ceiling, coins/shop/perks, top-5 scores, wings, boss, warps — external zip pass all green, zero dropped features; panel byte-identical 283,726 chars.
+Next: none outstanding; optional tuning only (boss pacing, spawn cadence). After any future edit rebuild via build-node replication + src/tools/check.mjs; details in src/debrief.md / src/handoff-next.md.

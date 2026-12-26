@@ -1,0 +1,264 @@
+<div class="lounge-shell">
+  <div class="stage" id="stage" aria-label="Christmas Rooftop Ninja Runner">
+    <!-- Native 1280x720 16:9 Canvas for silky 60 FPS + crisp MediaRecorder export -->
+    <canvas id="scene" width="1280" height="720"></canvas>
+
+    <!-- Top Lounge Toolbar -->
+    <div class="hud-top">
+      <div class="hud-row hud-row-status">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          <span class="brand-title">Rooftop Cadence</span>
+          <span class="stat-sep"></span>
+          <span class="stat-value"><span id="stat-dist">0</span><span class="stat-label" id="stat-a-lbl">m</span></span>
+          <span class="stat-value"><span id="stat-roofs">0</span><span class="stat-label" id="stat-b-lbl">roofs</span></span>
+          <span class="stat-value" id="stat-lives-wrap" title="Lives (Climber)"><span id="stat-lives" style="color:#fda4af">♥×3</span></span>
+          <span class="stat-value" id="stat-wings-wrap" title="Wings (Runner)"><span style="color:#a5f3fc">&#x1FABD;</span><span id="stat-wings">0</span></span>
+          <span class="stat-value" id="stat-coins-wrap" title="Coins"><img id="coin-icon" src="src/assets/coin-frame.png" alt=""><span id="stat-coins">0</span></span>
+          <span class="stat-value" id="stat-power-wrap" style="display:none;color:#67e8f9"></span>
+        </div>
+
+        <div class="controls-pill home-pill">
+          <a class="btn home-link" id="btn-home" href="https://youmake.si" target="_blank" rel="noopener noreferrer" title="youmake.si home" aria-label="youmake.si home">&#x1F3E0;Home</a>
+        </div>
+      </div>
+
+      <div class="hud-row hud-row-controls">
+        <div class="controls-pill controls-main" id="controls-pill">
+          <button class="btn mode-auto active" id="btn-mode" title="Switch between hands-free Auto-Run and Play Mode">Auto-Run</button>
+          <button class="btn" id="btn-pause" title="Pause or resume animation">Pause</button>
+          <button class="btn" id="btn-boss" title="Preview the boss fight">Boss</button>
+          <button class="btn" id="btn-sound" title="Toggle synthesized jump/land sound effects">SFX Off</button>
+          <button class="btn" id="btn-playlist" title="Open local audio playlist loader (loads your files onto this device only)">Playlist</button>
+          <button class="btn" id="btn-shop" title="Coin shop">&#x1F6D2; Shop</button>
+          <button class="btn" id="btn-trophy" title="High scores">&#x1F3C6; Scores</button>
+          <button class="btn" id="btn-howto" title="How to play">? How-To</button>
+          <button class="btn" id="btn-hide" title="Hide controls for a clean frame (H)">Hide UI</button>
+          <button class="btn btn-switch" id="btn-switch-view" title="Switch between 16:9 Widescreen Runner and 9:16 Portrait Wall Climber">Switch to Portrait</button>
+          <button class="btn btn-rec" id="btn-record" title="Record 16:9 video (MP4 preferred, WebM fallback)">
+            <span class="rec-dot"></span>
+            <span id="rec-label">Record 16:9</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-row hud-row-diff">
+        <div class="controls-pill" id="diff-pill" role="group" aria-label="Difficulty Mode">
+          <button class="btn diff-casual active" data-diff="casual" title="Relaxed midnight lounge cruise">Casual</button>
+          <button class="btn diff-normal" data-diff="normal" title="Balanced classic pacing">Normal</button>
+          <button class="btn diff-hardcore" data-diff="hardcore" title="Fast, dense rooftop challenge">Hardcore</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Local Audio Playlist Panel -->
+    <div class="playlist-panel" id="playlist-panel" aria-label="Audio Playlist">
+      <div class="pl-head">
+        <h3>Audio Playlist</h3>
+        <div class="pl-head-actions">
+          <button class="pl-btn-sm on" id="btn-bass" title="Toggle subtle bass glow reactivity">Bass Glow</button>
+          <button class="pl-btn-sm" id="btn-add-audio">+ Add Audio</button>
+          <button class="pl-btn-sm" id="btn-close-pl" title="Close playlist">✕</button>
+          <input type="file" id="audio-input" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden />
+        </div>
+      </div>
+
+      <div class="pl-now">
+        <div class="pl-track-title" id="pl-track-title">No track loaded — add MP3, WAV, or M4A</div>
+        <div class="pl-progress-row">
+          <span class="pl-time" id="pl-cur-time">0:00</span>
+          <input type="range" class="pl-range" id="pl-seek" min="0" max="100" value="0" step="0.5" aria-label="Track progress" />
+          <span class="pl-time" id="pl-dur-time">0:00</span>
+        </div>
+        <div class="pl-transport">
+          <div class="pl-transport-btns">
+            <button class="pl-icon-btn" id="btn-prev" title="Previous track">Prev</button>
+            <button class="pl-icon-btn play" id="btn-play-track" title="Play or pause track">Play</button>
+            <button class="pl-icon-btn" id="btn-next" title="Next track">Next</button>
+            <button class="pl-icon-btn" id="btn-restart" title="Restart track and run">&#8635;</button>
+          </div>
+          <div class="pl-vol">
+            <span>Vol</span>
+            <input type="range" class="pl-range" id="pl-volume" min="0" max="1" value="0.85" step="0.05" aria-label="Music volume" />
+          </div>
+        </div>
+        <div class="pl-transport">
+          <button class="pl-btn-sm" id="btn-shuffle" title="Play tracks in random order">Shuffle</button>
+          <button class="pl-btn-sm" id="btn-loop" title="Repeat the current track">Loop 1</button>
+        </div>
+      </div>
+
+      <div class="pl-list" id="pl-list">
+        <div class="pl-empty">Load local tracks to cruise or record along to your own music.</div>
+      </div>
+
+      <div class="pl-note" id="pl-note">Your files stay on this device (this browser). Seeded tape tracks (#4–15) stream from the artist's host. Recordings download to your device — nothing is uploaded.</div>
+
+      <div class="pl-foot">
+        <span id="pl-count">0 tracks</span>
+        <span id="rec-res-toggle" style="cursor:pointer;color:#93c5fd;font-weight:600;" title="Click to switch export resolution">Export: 1280×720</span>
+      </div>
+    </div>
+
+    <div class="hud-bottom" id="hud-bottom">
+      <span id="hint-controls">Tap / <span class="kbd">Space</span> jump &amp; double-jump</span><span class="stat-sep"></span><span class="hint-keys"><span class="kbd">P</span> pause · <span class="kbd">R</span> record · <span class="kbd">H</span> hide UI</span>
+      <span class="stat-sep"></span>
+      <span id="hint-mode">Casual Lounge · Auto-Run</span>
+    </div>
+
+    <button type="button" class="exit-clean-btn" id="exitCleanBtn" aria-label="Show controls" title="Show controls">&#10005;</button>
+
+    <div class="rec-badge" id="recBadge" aria-live="polite">
+      <div class="rec-badge-row"><span class="rec-badge-dot" aria-hidden="true"></span><span id="recBadgeTxt">REC 0:00</span><button type="button" class="pl-btn-sm" id="recStopBtn" title="Stop and save the clip">Stop</button></div>
+      <div class="rec-progress-track"><div class="rec-progress-fill" id="recProgressFill"></div></div>
+    </div>
+
+    <div class="audio-prompt" id="audioPrompt">
+      <div class="audio-prompt-text">No track is loaded, so a recording would be silent. Start a track first and the recording carries the music too.</div>
+      <div class="audio-prompt-actions">
+        <button type="button" class="btn" id="audioPromptTune">Play a track</button>
+        <button type="button" class="btn" id="audioPromptSilent">Record silent</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="trophy-panel" id="trophy-panel" hidden>
+      <div class="trophy-head"><span>&#x1F3C6; High Scores</span><button type="button" class="pl-btn-sm" id="btn-trophy-close">&times;</button></div>
+      <div id="trophy-body"></div>
+    </div>
+
+    <!-- Mode Switch Confirmation Modal -->
+    <div class="overlay" id="switch-modal" role="dialog" aria-modal="true" aria-labelledby="switch-title">
+      <div class="overlay-card">
+        <h2 id="switch-title">Switch to Portrait Mode?</h2>
+        <p id="switch-desc">Starts Ninja Santa Wall Climber (keeps your music playing).</p>
+        <div class="rec-warn" id="switch-rec-warn">Active recording will be stopped and saved before resizing the canvas.</div>
+        <div class="overlay-actions">
+          <button class="cta cta-secondary" id="btn-switch-cancel">Cancel</button>
+          <button class="cta cta-blue" id="btn-switch-confirm">Switch</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="shop-modal" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <div class="overlay-card shop-card">
+        <div class="shop-head">
+          <h2 id="shop-title">Coin Shop</h2>
+          <span class="shop-balance"><img class="coin-mini" src="src/assets/coin-frame.png" alt=""> <span id="shop-balance">0</span></span>
+          <button type="button" class="pl-btn-sm" id="btn-shop-close">&times;</button>
+        </div>
+        <div id="shop-body"></div>
+        <p class="shop-note">Every perk lasts 30s and includes hazard protection.</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="howto-modal" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <div class="overlay-card howto-card">
+        <div class="howto-head">
+          <h2 id="howto-title">How to Play</h2>
+          <button type="button" class="pl-btn-sm" id="btn-howto-close">&times;</button>
+        </div>
+        <div class="howto-tabs" role="tablist">
+          <button type="button" class="btn howto-tab active" id="howto-tab-runner">16:9 Runner</button>
+          <button type="button" class="btn howto-tab" id="howto-tab-climber">9:16 Climber</button>
+        </div>
+        <div id="howto-runner" class="howto-body">
+          <h3>Controls</h3>
+          <ul>
+            <li>Tap / <span class="kbd">Space</span> jump, again mid-air to double-jump; a third press (triple-tap) spends 1 &#x1FABD; Wing to Float.</li>
+            <li>Auto-Run plays hands-free — lounge-safe, no input needed.</li>
+          </ul>
+          <h3>Warps &amp; Hazards</h3>
+          <ul>
+            <li>Land on a white, frost-lined chimney to warp forward +25m with 3s no-fall safety.</li>
+            <li>Chimneys &amp; vents end the run in Play Mode; Auto-Run dodges them.</li>
+          </ul>
+          <h3>Boss Mode</h3>
+          <ul>
+            <li>Every 1,000m the boss appears — auto-fired throwing stars and an HP bar up top. Beat it for +50m.</li>
+          </ul>
+          <h3>Power-Ups</h3>
+          <ul>
+            <li>5 Gold Gifts in a row = 30s Shield &middot; 5 Candy Canes = 30s Shuriken &middot; 5 Stockings = 30s Invisible.</li>
+            <li>Every 15 loot spawns a Magnet (12s pull). 25 Wings = sparkle clear + 10s Hover Run.</li>
+          </ul>
+          <h3>Coins &amp; High Scores</h3>
+          <ul>
+            <li>Snowflake coins buy 30s hazard-proof perks: 100 Rocket Skates &middot; 200 Snow Skis &middot; 300 Snowmobile.</li>
+            <li>&#x1F3C6; Scores shows the local top-5 per mode.</li>
+          </ul>
+        </div>
+        <div id="howto-climber" class="howto-body" hidden>
+          <h3>Controls</h3>
+          <ul>
+            <li>Tap the left / right half to change lane, or swipe continuously to keep moving; <span class="kbd">&#8592;</span><span class="kbd">&#8594;</span> or <span class="kbd">A</span>/<span class="kbd">D</span> also work.</li>
+            <li>Auto-Climb plays hands-free — lounge-safe, no input needed.</li>
+          </ul>
+          <h3>Warps &amp; Hazards</h3>
+          <ul>
+            <li>Open wall doors (&#8593;10) warp you +10 levels. A Play-Mode hit costs 1 life and rewinds &#8722;5 levels.</li>
+            <li>3 lives to start; a &#9829; heart pickup appears every 2&ndash;4 min (max 5 lives).</li>
+          </ul>
+          <h3>Boss Mode</h3>
+          <ul>
+            <li>Every 100 levels the boss appears — auto-fired throwing stars and an HP bar up top. Beat it for +1000 &amp; 2&times; score.</li>
+          </ul>
+          <h3>Power-Ups</h3>
+          <ul>
+            <li>5 Gold Gifts in a row = 30s Shield &middot; 5 Candy Canes = 30s Shuriken &middot; 5 Stockings = 30s Invisible.</li>
+            <li>Every 15 loot spawns a Magnet (12s pull). 25 Wings = sparkle clear + 10s Hover Run.</li>
+          </ul>
+          <h3>Coins &amp; High Scores</h3>
+          <ul>
+            <li>Snowflake coins buy 30s hazard-proof perks: 100 Rocket Pack &middot; 200 Grappling Hook &middot; 300 Wing Suit.</li>
+            <li>&#x1F3C6; Scores shows the local top-5 per mode.</li>
+          </ul>
+        </div>
+        <p class="shop-note">Press Esc or the &#10005; button to close.</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="music-modal" role="dialog" aria-modal="true" aria-labelledby="music-title">
+      <div class="overlay-card music-card">
+        <h2 id="music-title">Add Music to the Lounge</h2>
+        <p>Pick a soundtrack for your run — or jump straight into the game.</p>
+        <div class="music-actions">
+          <button type="button" class="cta cta-blue" id="btn-music-load">Load Your Music</button>
+          <button type="button" class="cta cta-secondary" id="btn-music-playlist">Select a Playlist</button>
+          <button type="button" class="cta cta-secondary" id="btn-music-skip">Skip</button>
+        </div>
+        <p class="shop-note">Your own files stay on this device. Press Esc to dismiss.</p>
+      </div>
+    </div>
+
+    <!-- Play Mode Game Over Overlay -->
+    <div class="overlay" id="gameover-overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="overlay-card">
+        <h2 id="gameover-title">Snowbank Landing!</h2>
+        <p id="gameover-reason">Missed a snowy rooftop gap.</p>
+        <div id="go-newbest" class="newbest-banner" hidden>&#9733; NEW BEST! &#9733;</div>
+        <div id="go-initials-wrap" class="initials-row" hidden>
+          <label for="go-initials">Initials</label>
+          <input id="go-initials" maxlength="3" autocomplete="off" spellcheck="false" placeholder="ABC">
+          <button type="button" class="cta cta-blue" id="btn-initials-save">Save</button>
+          <button type="button" class="cta cta-secondary" id="btn-initials-skip">Skip</button>
+        </div>
+        <div class="overlay-scores">
+          <div class="score-box">
+            <strong id="go-dist">0m</strong>
+            <span id="go-primary-lbl">Distance</span>
+          </div>
+          <div class="score-box">
+            <strong id="go-best">0m</strong>
+            <span id="go-best-lbl">Best</span>
+          </div>
+        </div>
+        <div class="overlay-actions">
+          <button class="cta cta-primary" id="btn-retry">Run Again</button>
+          <button class="cta cta-secondary" id="btn-switch-auto">Auto-Run</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
